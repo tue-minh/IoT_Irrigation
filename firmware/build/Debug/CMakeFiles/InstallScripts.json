@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"D:/Project_VSCode/IoT_Irrigation/firmware/build/Debug/cmake_install.cmake",
-		"D:/Project_VSCode/IoT_Irrigation/firmware/build/Debug/cmake/stm32cubemx/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

@@ -1,0 +1,7 @@
+D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/Core/Src/esp32_link.c:23:6:esp32_link_init	56	static
+D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/Core/Src/esp32_link.c:58:6:esp32_link_trigger_esp32_reset	8	static
+D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/Core/Src/esp32_link.c:68:6:esp32_link_trigger_ec600n_reset	8	static
+D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/Core/Src/esp32_link.c:85:6:esp32_link_consume_ec600n_reset	0	static
+D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/Core/Src/esp32_link.c:94:6:esp32_link_process	8	static
+D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/Core/Src/esp32_link.c:126:10:esp32_link_get_ec600n_reset_count	0	static
+D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/Core/Src/esp32_link.c:128:6:HAL_GPIO_EXTI_Callback	8	static
