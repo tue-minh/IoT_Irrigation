@@ -8,13 +8,13 @@
 // ---- WiFi (STA mode only, existing network) --------------------------------
 #ifndef WIFI_SSID
 // #define WIFI_SSID                 "VNUA-WIFI"
-// #define WIFI_SSID                 "Xuan Phuong"
-#define WIFI_SSID                 "TueMinh"
+#define WIFI_SSID                 "Xuan Phuong"
+// #define WIFI_SSID                 "TueMinh"
 #endif
 #ifndef WIFI_PASSWORD
 // #define WIFI_PASSWORD             ""
-// #define WIFI_PASSWORD             "khongconuocmam"
-#define WIFI_PASSWORD             "minhtueee"
+#define WIFI_PASSWORD             "khongconuocmam"
+// #define WIFI_PASSWORD             "minhtueee"
 #endif
 #define WIFI_RETRY_INTERVAL_MS    3000    // base retry interval when WiFi disconnected
 #define WIFI_CONNECT_TIMEOUT_MS   20000   // safety timeout for DHCP + AP_STA channel switch
