@@ -1,6 +1,6 @@
-# Hướng dẫn Nạp Firmware OTA cho ESP32 và STM32 (`ota-self-v3`)
+# Hướng dẫn Nạp Firmware OTA cho ESP32 và STM32 (`ota-self-v4`)
 
-Từ phiên bản **`ota-self-v3`**, firmware `ESP_OTA_STM32` hỗ trợ **tự cập nhật OTA cho chính ESP32** (cả qua Web nội bộ lẫn từ xa qua MQTT), song song với chức năng nạp STM32 qua SWD.
+Từ phiên bản **`ota-self-v3`** (và cập nhật **`ota-self-v4`**), firmware `ESP_OTA_STM32` hỗ trợ **tự cập nhật OTA cho chính ESP32** (cả qua Web nội bộ lẫn từ xa qua MQTT), song song với chức năng nạp STM32 qua SWD.
 
 > **Lưu ý quan trọng lần đầu:** Bản ESP32 đang chạy cũ hơn `ota-self-v3` chưa có code Self-OTA, nên **lần đầu tiên bạn bắt buộc phải cắm cáp USB nạp trực tiếp cho ESP32** bằng PlatformIO (hoặc `esptool`). Từ các lần sau trở đi có thể cập nhật hoàn toàn từ xa.
 
@@ -10,8 +10,8 @@ Từ phiên bản **`ota-self-v3`**, firmware `ESP_OTA_STM32` hỗ trợ **tự 
 
 | Thiết bị đích | Đường dẫn file `.bin` sau khi build | Byte đầu tiên (Magic) | Dung lượng tối đa |
 |---|---|---|---|
-| **ESP32** | `ESP_OTA_STM32/.pio/build/esp32dev/firmware.bin` | `0xE9` | `1,310,720 B` (~1.25 MB) |
-| **STM32F401** | `firmware_stm32/build/Debug/firmware.bin` | Vector SP (`0x2000xxxx`) | `262,144 B` (256 KB) |
+| **ESP32** | `build/esp32/firmware.bin` (tự copy từ `ESP_OTA_STM32/.pio/build/esp32dev/firmware.bin`) | `0xE9` | `1,310,720 B` (~1.25 MB) |
+| **STM32F401** | `build/stm32/firmware.bin` (tự copy từ `firmware_stm32/build/Debug/firmware.bin`) | Vector SP (`0x2000xxxx`) | `262,144 B` (256 KB) |
 
 > **Cơ chế chống nạp nhầm:** ESP32 tự kiểm tra byte đầu `0xE9` trước khi ghi cho ESP32, và kiểm tra Vector Table SRAM/Flash STM32F401 trước khi xóa Flash STM32. Nếu gửi nhầm file `.bin` của chip này sang chip kia hoặc link trả về HTML, quá trình nạp sẽ tự động từ chối trước khi xóa bộ nhớ.
 
@@ -25,7 +25,7 @@ Phù hợp khi bạn đang ở gần mạch hoặc cùng mạng WiFi / bắt và
    - Nếu ESP32 đã vào WiFi: mở trình duyệt vào `http://<IP_ESP32>/` (ví dụ `http://10.10.52.21/`).
    - Hoặc bắt vào WiFi phát ra từ ESP32: SSID **`ESP32-SWD-Setup`** (mật khẩu **`12345678`**) $\rightarrow$ mở `http://192.168.4.1/`.
 2. Kéo xuống mục **"Cap nhat Firmware ESP32 (OTA Web)"**.
-3. Chọn file `ESP_OTA_STM32/.pio/build/esp32dev/firmware.bin` $\rightarrow$ bấm **Upload & Flash ESP32**.
+3. Chọn file `build/esp32/firmware.bin` $\rightarrow$ bấm **Upload & Flash ESP32**.
 4. ESP32 tự ghi vào phân vùng OTA dự phòng và khởi động lại trong ~10 giây.
 
 ---
@@ -57,9 +57,11 @@ Phù hợp khi nạp cả **STM32** lẫn **ESP32** qua mạng LAN + MQTTS:
 2. Gửi bản tin MQTT (QoS 1, **không** bật Retain) tới EMQX Broker (`m12dfadd.ala.asia-southeast1.emqxsl.com:8883`):
    - **Topic nạp ESP32:** `esp32/to_esp32/flash`
    - **Topic nạp STM32:** `esp32/to_stm32/flash`
-   - **Payload:** URL trực tiếp hoặc JSON `{"url": "https://.../firmware.bin"}`
+   - **Payload:** URL trực tiếp, JSON `{"url": "https://.../firmware.bin"}`, hoặc để trống/chuỗi bất kỳ để dùng URL mặc định trên GitHub Raw:
+     - STM32 mặc định: `https://raw.githubusercontent.com/tue-minh/IoT_Irrigation/main/build/stm32/firmware.bin`
+     - ESP32 mặc định: `https://raw.githubusercontent.com/tue-minh/IoT_Irrigation/main/build/esp32/firmware.bin`
 3. Theo dõi kết quả phản hồi trên topic **`esp32/status`**:
-   - Nạp ESP32 thành công: `esp32 ota: OK <bytes> B in <ms> ms; restarting` $\rightarrow$ sau khi reboot và nối lại WiFi + MQTT, ESP32 tự xác nhận bản mới hợp lệ (`esp_ota_mark_app_valid_cancel_rollback`) và gửi `online ... fw=ota-self-v3`.
+   - Nạp ESP32 thành công: `esp32 ota: OK <bytes> B in <ms> ms; restarting` $\rightarrow$ sau khi reboot và nối lại WiFi + MQTT, ESP32 tự xác nhận bản mới hợp lệ (`esp_ota_mark_app_valid_cancel_rollback`) và gửi `online ... fw=ota-self-v4`.
    - Nếu firmware mới của ESP32 bị lỗi không nối lại được WiFi/MQTT, bootloader có thể rollback về bản ổn định trước đó (nếu bật `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`).
 
 ---

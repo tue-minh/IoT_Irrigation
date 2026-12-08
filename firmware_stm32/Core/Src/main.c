@@ -727,7 +727,6 @@ int main(void)
       /* ------------------------------------------------------------------ */
       /* NORMAL / PRODUCTION MODE (EC600N 4G LTE + MQTT)                    */
       /* ------------------------------------------------------------------ */
-      HAL_GPIO_WritePin(LED_MCU_GPIO_Port, LED_MCU_Pin, GPIO_PIN_RESET);
       if (esp32_link_consume_ec600n_reset()) {
         s_ec600n_initialized = false;
         initial_telemetry_sent = false;

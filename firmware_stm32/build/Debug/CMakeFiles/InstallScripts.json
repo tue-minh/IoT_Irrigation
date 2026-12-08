@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"C:/Users/nguye/OneDrive/Desktop/IOT_HVNN_VPS_MQTT/firmware_stm32/build/Debug/cmake_install.cmake",
-		"C:/Users/nguye/OneDrive/Desktop/IOT_HVNN_VPS_MQTT/firmware_stm32/build/Debug/cmake/stm32cubemx/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

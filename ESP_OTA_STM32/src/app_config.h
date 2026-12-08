@@ -37,6 +37,7 @@ struct AppConfig {
 
   // HTTP / HTTPS firmware download
   char     defaultFwUrl[256];
+  char     defaultEsp32FwUrl[256];
   uint32_t httpTimeoutMs;
   bool     httpsInsecure;
 };

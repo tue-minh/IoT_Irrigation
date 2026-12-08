@@ -7,7 +7,7 @@
 #include <WiFi.h>
 
 static const uint32_t kEepromMagic   = 0x45535034UL;  // "ESP4"
-static const uint16_t kEepromVersion = 5;
+static const uint16_t kEepromVersion = 6;
 
 struct EepromRecord {
   uint32_t  magic;
@@ -73,7 +73,8 @@ void configDefaults(AppConfig* cfg) {
   strlcpy(cfg->topicResetEsp32,  TOPIC_RESET_ESP32,  sizeof(cfg->topicResetEsp32));
   strlcpy(cfg->topicStatus,      TOPIC_STATUS,       sizeof(cfg->topicStatus));
 
-  strlcpy(cfg->defaultFwUrl, FIRMWARE_DEFAULT_URL, sizeof(cfg->defaultFwUrl));
+  strlcpy(cfg->defaultFwUrl,      FIRMWARE_DEFAULT_URL_STM32, sizeof(cfg->defaultFwUrl));
+  strlcpy(cfg->defaultEsp32FwUrl, FIRMWARE_DEFAULT_URL_ESP32, sizeof(cfg->defaultEsp32FwUrl));
   cfg->httpTimeoutMs = HTTP_TIMEOUT_MS;
   cfg->httpsInsecure = (HTTPS_DOWNLOAD_INSECURE != 0);
 }
@@ -177,7 +178,7 @@ static void handleRoot() {
   const uint32_t dp  = s_hooks.getStm32Dp ? s_hooks.getStm32Dp() : 0;
 
   String h;
-  h.reserve(4800);
+  h.reserve(5200);
   h += F("<!doctype html><html><head><meta charset='utf-8'>"
          "<meta name='viewport' content='width=device-width,initial-scale=1'>"
          "<title>ESP32 SWD Config</title><style>"
@@ -253,7 +254,8 @@ static void handleRoot() {
   addInput(h, "Topic Status", "t_stat", s_cfg->topicStatus);
 
   h += F("</fieldset><fieldset><legend>HTTP / Firmware</legend>");
-  addInput(h, "URL .bin mac dinh (tuy chon)", "fw_url", s_cfg->defaultFwUrl);
+  addInput(h, "URL .bin mac dinh STM32", "fw_url", s_cfg->defaultFwUrl);
+  addInput(h, "URL .bin mac dinh ESP32", "fw_url_esp", s_cfg->defaultEsp32FwUrl);
   addInput(h, "HTTP Timeout (ms)", "h_tmo", String(s_cfg->httpTimeoutMs), "number");
   addCheckbox(h, "Bo qua kiem tra HTTPS CA khi tai .bin", "h_insec", s_cfg->httpsInsecure);
 
@@ -352,7 +354,8 @@ static void handleSave() {
   copyArgTrim("t_rst_e",  s_cfg->topicResetEsp32,  sizeof(s_cfg->topicResetEsp32), false);
   copyArgTrim("t_stat",   s_cfg->topicStatus,      sizeof(s_cfg->topicStatus), false);
 
-  copyArgTrim("fw_url", s_cfg->defaultFwUrl, sizeof(s_cfg->defaultFwUrl));
+  copyArgTrim("fw_url",     s_cfg->defaultFwUrl,      sizeof(s_cfg->defaultFwUrl));
+  copyArgTrim("fw_url_esp", s_cfg->defaultEsp32FwUrl, sizeof(s_cfg->defaultEsp32FwUrl));
   s_cfg->httpTimeoutMs = clampU32(s_server.arg("h_tmo").toInt(), 2000, 120000, s_cfg->httpTimeoutMs);
   s_cfg->httpsInsecure = s_server.hasArg("h_insec");
 

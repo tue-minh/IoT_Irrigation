@@ -1,4 +1,4 @@
-# Install script for directory: D:/Project_VSCode/IOT_HVNN_VPS_MQTT/firmware_stm32/cmake/stm32cubemx
+# Install script for directory: D:/Project_VSCode/IoT_Irrigation/firmware_stm32/cmake/stm32cubemx
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

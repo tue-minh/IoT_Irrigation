@@ -32,7 +32,7 @@ static volatile bool     g_finalResultPending = false;
 static volatile bool     g_stm32LinkUp = false;
 static volatile uint32_t g_stm32DpId = 0;
 
-#define FW_TAG                     "ota-self-v3"
+#define FW_TAG                     "ota-self-v4"
 #define DOWNLOAD_TOTAL_TIMEOUT_MS  180000UL
 
 enum JobType : uint8_t { JOB_FLASH, JOB_FLASH_ESP32, JOB_RESET_STM32, JOB_CHECK_STM32 };
@@ -590,7 +590,7 @@ static void workerTask(void*) {
 }
 
 static bool queueJob(JobType type, const char* url) {
-  if (g_busy || g_finalResultPending) {
+  if (g_busy || Update.isRunning() || (g_finalResultPending && g_mqttUp)) {
     statusf("busy: previous job/result pending, command ignored");
     return false;
   }
@@ -610,7 +610,7 @@ static bool queueJob(JobType type, const char* url) {
 // MQTT
 
 // Accepts: plain URL, JSON {"url":"..."}, or empty/other text (default URL).
-static String extractUrl(const String& payload) {
+static String extractUrl(const String& payload, const char* defaultUrl) {
   String p = payload;
   p.trim();
   if (p.startsWith("{")) {
@@ -619,12 +619,16 @@ static String extractUrl(const String& payload) {
       int colon = p.indexOf(':', k + 5);
       int q1 = colon >= 0 ? p.indexOf('"', colon + 1) : -1;
       int q2 = q1 >= 0 ? p.indexOf('"', q1 + 1) : -1;
-      if (q1 >= 0 && q2 > q1) return p.substring(q1 + 1, q2);
+      if (q1 >= 0 && q2 > q1) {
+        String u = p.substring(q1 + 1, q2);
+        u.trim();
+        if (u.length() > 0) return u;
+      }
     }
-    return String(g_cfg.defaultFwUrl);
+    return String(defaultUrl ? defaultUrl : "");
   }
   if (p.startsWith("http://") || p.startsWith("https://")) return p;
-  return String(g_cfg.defaultFwUrl);
+  return String(defaultUrl ? defaultUrl : "");
 }
 
 static void onMqttMessage(char* topic, byte* payload, unsigned int length) {
@@ -634,14 +638,14 @@ static void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   Serial.printf("[MQTT] <- %s (%u B)\n", topic, length);
 
   if (strcmp(topic, g_cfg.topicFlash) == 0) {
-    String url = extractUrl(msg);
+    String url = extractUrl(msg, g_cfg.defaultFwUrl);
     if (url.length() == 0) {
       statusf("flash: no .bin URL in payload and default URL is empty");
       return;
     }
     queueJob(JOB_FLASH, url.c_str());
   } else if (strcmp(topic, g_cfg.topicFlashEsp32) == 0) {
-    String url = extractUrl(msg);
+    String url = extractUrl(msg, g_cfg.defaultEsp32FwUrl);
     if (url.length() == 0) {
       statusf("esp32 ota: no .bin URL in payload");
       return;

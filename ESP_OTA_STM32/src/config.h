@@ -54,7 +54,10 @@
 
 // ---- HTTP/HTTPS firmware download ------------------------------------------
 // Used when the flash payload is empty (or has no URL).
-#define FIRMWARE_DEFAULT_URL      "https://raw.githubusercontent.com/tue-minh/IoT_Irrigation/main/ESP_OTA_STM32"
+#define FIRMWARE_DEFAULT_URL_STM32 "https://raw.githubusercontent.com/tue-minh/IoT_Irrigation/main/build/stm32/firmware.bin"
+#define FIRMWARE_DEFAULT_URL_ESP32 "https://raw.githubusercontent.com/tue-minh/IoT_Irrigation/main/build/esp32/firmware.bin"
+#define FIRMWARE_DEFAULT_URL       FIRMWARE_DEFAULT_URL_STM32
+
 #define FIRMWARE_PATH             "/firmware.bin"
 #define ESP32_OTA_MAX_SIZE        (1310720UL) // 1.25 MB default app OTA partition
 #define HTTP_TIMEOUT_MS           30000
